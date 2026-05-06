@@ -28,7 +28,7 @@ class LinkedTreeUtilTest {
         TreeNode node2 = new TreeNode(3);
         TreeNode node3 = new TreeNode(4);
         TreeNode node4 = new TreeNode(5);
-
+        
         root.left = node1;
         root.right = node2;
         node1.left = node3;
@@ -36,7 +36,7 @@ class LinkedTreeUtilTest {
 
         Assertions.assertEquals(Arrays.asList(1, 3, 4, 5), LinkedTreeUtil.rightSideView(root));
     }
-
+    
     /**
      * 637.二叉树的层平均值（层序遍历）
      * 给定一个非空二叉树的根节点 root , 以数组的形式返回每一层节点的平均值。与实际答案相差 10-5 以内的答案可以被接受。
@@ -176,7 +176,7 @@ class LinkedTreeUtilTest {
     }
 
     /**
-     * 101. 对称二叉树（层序遍历）
+     * 101. 对称二叉树（DFS, 层序遍历）
      * 给你一个二叉树的根节点 root ， 检查它是否轴对称。
      * <p>
      * 示例 1：
@@ -194,13 +194,13 @@ class LinkedTreeUtilTest {
         root.right = node2;
         node1.right = node3;
         node2.right = node6;
-        // 层序最佳
         Assertions.assertFalse(LinkedTreeUtil.isSymmetric2(root));
+        // DFS最佳：更简洁，平衡二叉树时，sc只需要O(logn)
         Assertions.assertFalse(LinkedTreeUtil.isSymmetric3(root));
     }
 
     /**
-     * 100. 相同的树（层序遍历）
+     * 100. 相同的树（DFS，层序遍历）
      * 给你两棵二叉树的根节点 p 和 q ，编写一个函数来检验这两棵树是否相同。
      * 如果两个树在结构上相同，并且节点具有相同的值，则认为它们是相同的。
      * <p>
@@ -229,8 +229,8 @@ class LinkedTreeUtilTest {
         TreeNode node4 = new TreeNode(3);
 //        root2.left = node3;
         root2.right = node3;
-
-//        Assertions.assertFalse(LinkedTreeUtil.isSameTree(root, root2));
+        // DFS最佳：简洁
+        Assertions.assertFalse(LinkedTreeUtil.isSameTree(root, root2));
         Assertions.assertFalse(LinkedTreeUtil.isSameTreeBFS(root, root2));
     }
 
@@ -358,7 +358,8 @@ class LinkedTreeUtilTest {
         node1.right = node4;
         node2.left = node5;
         node2.right = node6;
-        root = LinkedTreeUtil.invertTree(root);
+        // root = LinkedTreeUtil.invertTree(root);
+        root = LinkedTreeUtil.invertTreeDFS(root);
         Assertions.assertEquals(4, root.val);
         Assertions.assertEquals(7, root.left.val);
         Assertions.assertEquals(2, root.right.val);
@@ -534,7 +535,7 @@ class LinkedTreeUtilTest {
         Assertions.assertEquals(6, LinkedTreeUtil.countNodes(root));
         Assertions.assertEquals(6, LinkedTreeUtil.countNodesBackTracking(root));
     }
-
+    
     /**
      * 110. 平衡二叉树（递归思想，或层序遍历）
      * 给定一个二叉树，判断它是否是 平衡二叉树
@@ -672,7 +673,7 @@ class LinkedTreeUtilTest {
         Assertions.assertEquals(5, root.children.get(0).children.get(0).val);
         Assertions.assertEquals(6, root.children.get(0).children.get(1).val);
     }
-
+    
     /**
      * 最大二叉树的定义（LeetCode 654 原题）：
      * 给定一个不含重复元素的整数数组。一个以此数组构建的最大二叉树定义如下：
@@ -691,7 +692,7 @@ class LinkedTreeUtilTest {
         Assertions.assertEquals(1, root.left.left.left.val);
         Assertions.assertEquals(0, root.left.right.right.val);
     }
-
+    
     /**
      * 构建完全二叉树，数组不会有null，直接根据下标可以遍历
      */

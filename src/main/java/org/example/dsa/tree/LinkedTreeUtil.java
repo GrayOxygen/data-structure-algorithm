@@ -5,7 +5,8 @@ import java.util.stream.Collectors;
 
 public class LinkedTreeUtil {
     /**
-     * 如果两边子树找得到目标treenode，那最近的就是root，如果当前分支找到就返回另一个分支找到的那个节点
+     * 后序遍历 + 自底向上
+     * tc：O(n)，sc：O(h)
      *
      * @param root
      * @param p
@@ -13,15 +14,17 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode lowestCommonAncestorBackTracking(TreeNode root, TreeNode p, TreeNode q) {
-        if (null == root || root == p || root == q) return root;
+        if (null == root || root == p || root == q)
+            return root;
         TreeNode left = lowestCommonAncestorBackTracking(root.left, p, q);
         TreeNode right = lowestCommonAncestorBackTracking(root.right, p, q);
-        if (null != left && null != right) return root;
+        if (null != left && null != right)
+            return root;
         return null == left ? right : left;
     }
 
     /**
-     * 利用二叉搜索树特性，只要两个节点在两边分支，那根节点就是最近路径顶点，否则从分支里继续迭代
+     * 利用有序性剪枝
      *
      * @param root
      * @param p
@@ -49,12 +52,14 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode sortedArrayToBST(int[] nums) {
-        if (null == nums || nums.length < 1) return null;
+        if (null == nums || nums.length < 1)
+            return null;
         return sortedArrayToBSTBackTracking(nums, 0, nums.length - 1);
     }
 
     public static TreeNode sortedArrayToBSTBackTracking(int[] nums, int start, int end) {
-        if (start > end) return null;
+        if (start > end)
+            return null;
         int mid = start + ((end - start) >> 1);
         TreeNode root = new TreeNode(nums[mid]);
         root.left = sortedArrayToBSTBackTracking(nums, start, mid - 1);
@@ -142,7 +147,8 @@ public class LinkedTreeUtil {
     }
 
     public static void inorderDFS(TreeNode root) {
-        if (null == root) return;
+        if (null == root)
+            return;
         getMinDiffDFS(root.left);
 
         if (prev != null) {
@@ -155,6 +161,7 @@ public class LinkedTreeUtil {
 
     /**
      * 中序遍历处理二叉搜索树：找到重复数字最大个数的那一批，不必用map，因为可以动态确定最大的那一批
+     * 相同的值在中序遍历中一定连续出现
      *
      * @param root
      * @return
@@ -199,7 +206,6 @@ public class LinkedTreeUtil {
         return res.stream().mapToInt(i -> i).toArray();
     }
 
-
     /**
      * 中序遍历：二叉搜索树结果递增
      *
@@ -220,7 +226,8 @@ public class LinkedTreeUtil {
             TreeNode node = stack.pop();
 
             // 限制条件
-            if (prev >= node.val) return false;
+            if (prev >= node.val)
+                return false;
             prev = node.val;
 
             // 然后转向右
@@ -230,13 +237,16 @@ public class LinkedTreeUtil {
     }
 
     public static boolean isValidBSTDFS(TreeNode root) {
-        if (null == root) return true;
+        if (null == root)
+            return true;
         return isValidBSTHelper(root, Long.MIN_VALUE, Long.MAX_VALUE);
     }
 
     public static boolean isValidBSTHelper(TreeNode node, long min, long max) {
-        if (null == node) return true;
-        if (node.val <= min || node.val >= max) return false;
+        if (null == node)
+            return true;
+        if (node.val <= min || node.val >= max)
+            return false;
         return isValidBSTHelper(node.left, min, node.val) && isValidBSTHelper(node.right, node.val, max);
     }
 
@@ -248,9 +258,12 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode searchBST(TreeNode root, int val) {
-        if (null == root) return null;
-        if (root.val == val) return root;
-        if (root.val > val) return searchBST(root.left, val);
+        if (null == root)
+            return null;
+        if (root.val == val)
+            return root;
+        if (root.val > val)
+            return searchBST(root.left, val);
         return searchBST(root.right, val);
     }
 
@@ -262,23 +275,25 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode mergeTrees(TreeNode root1, TreeNode root2) {
-        if (null == root1) return root2;
-        if (null == root2) return root1;
+        if (null == root1)
+            return root2;
+        if (null == root2)
+            return root1;
         Queue<TreeNode[]> levelQueue = new LinkedList<>();
-        levelQueue.offer(new TreeNode[]{root1, root2});
+        levelQueue.offer(new TreeNode[] { root1, root2 });
         while (!levelQueue.isEmpty()) {
             TreeNode[] twoNode = levelQueue.poll();
             TreeNode node1 = twoNode[0];
             TreeNode node2 = twoNode[1];
             node1.val += node2.val;
             if (null != node1.left && null != node2.left) {
-                levelQueue.offer(new TreeNode[]{node1.left, node2.left});
+                levelQueue.offer(new TreeNode[] { node1.left, node2.left });
             } else if (null == node1.left) {
                 node1.left = node2.left;
             }
 
             if (null != node1.right && null != node2.right) {
-                levelQueue.offer(new TreeNode[]{node1.right, node2.right});
+                levelQueue.offer(new TreeNode[] { node1.right, node2.right });
             } else if (null == node1.right) {
                 node1.right = node2.right;
             }
@@ -287,8 +302,10 @@ public class LinkedTreeUtil {
     }
 
     public static TreeNode mergeTreesBackTracking(TreeNode root1, TreeNode root2) {
-        if (null == root1) return root2;
-        if (null == root2) return root1;
+        if (null == root1)
+            return root2;
+        if (null == root2)
+            return root1;
         TreeNode curRootNode = new TreeNode(root1.val + root2.val);
         curRootNode.left = mergeTreesBackTracking(root1.left, root2.left);
         curRootNode.right = mergeTreesBackTracking(root1.right, root2.right);
@@ -296,9 +313,11 @@ public class LinkedTreeUtil {
     }
 
     public static TreeNode buildTreeWithInPost(int[] inorder, int[] postorder) {
-        if (null == inorder || null == postorder || (inorder.length != postorder.length)) return null;
+        if (null == inorder || null == postorder || (inorder.length != postorder.length))
+            return null;
         Map<Integer, Integer> inMap = new HashMap<>();
-        for (int i = 0; i < inorder.length; i++) inMap.put(inorder[i], i);
+        for (int i = 0; i < inorder.length; i++)
+            inMap.put(inorder[i], i);
         return buildWithPost(inorder, 0, inorder.length - 1,
                 postorder, 0, postorder.length - 1, inMap);
     }
@@ -315,9 +334,10 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode buildWithPost(int[] inorder, int inL, int inR,
-                                         int[] postorder, int postL,
-                                         int postR, Map<Integer, Integer> inMap) {
-        if (postL > postR || inL > inR) return null;
+            int[] postorder, int postL,
+            int postR, Map<Integer, Integer> inMap) {
+        if (postL > postR || inL > inR)
+            return null;
         TreeNode root = new TreeNode(postorder[postR]);
         int idx = inMap.get(root.val);
         int leftSize = idx - inL;
@@ -329,9 +349,11 @@ public class LinkedTreeUtil {
     }
 
     public static TreeNode buildTreeWithInPre(int[] inorder, int[] preorder) {
-        if (inorder == null || preorder == null || inorder.length != preorder.length) return null;
+        if (inorder == null || preorder == null || inorder.length != preorder.length)
+            return null;
         Map<Integer, Integer> inMap = new HashMap<>();
-        for (int i = 0; i < inorder.length; i++) inMap.put(inorder[i], i);
+        for (int i = 0; i < inorder.length; i++)
+            inMap.put(inorder[i], i);
         return buildTreeWithInPreBackTracking(inorder, 0, inorder.length - 1,
                 preorder, 0, preorder.length - 1, inMap);
     }
@@ -349,11 +371,12 @@ public class LinkedTreeUtil {
      * @return
      */
     private static TreeNode buildTreeWithInPreBackTracking(int[] inorder, int inL, int inR,
-                                                           int[] preorder, int preL, int preR,
-                                                           Map<Integer, Integer> inMap) {
-        if (preL > preR) return null;
+            int[] preorder, int preL, int preR,
+            Map<Integer, Integer> inMap) {
+        if (preL > preR)
+            return null;
         TreeNode root = new TreeNode(preorder[preL]);
-        int idx = inMap.get(root.val);  // 根在中序里的位置
+        int idx = inMap.get(root.val); // 根在中序里的位置
         int leftSize = idx - inL;
         root.left = buildTreeWithInPreBackTracking(inorder, inL, idx - 1,
                 preorder, preL + 1, preL + leftSize, inMap);
@@ -364,15 +387,19 @@ public class LinkedTreeUtil {
 
     /**
      * DFS深度搜索
-     *
+     * tc: O(n), sc: O(n)，平衡二叉树时，sc: O(logn)
+     * 
      * @param p
      * @param q
      * @return
      */
     public static boolean isSameTree(TreeNode p, TreeNode q) {
-        if (null == p && null == q) return true;
-        if (null == p ^ null == q) return false;
-        if (p.val != q.val) return false;
+        if (null == p && null == q)
+            return true;
+        if (null == p ^ null == q)
+            return false;
+        if (p.val != q.val)
+            return false;
         return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
     }
 
@@ -384,8 +411,10 @@ public class LinkedTreeUtil {
      * @return
      */
     public static boolean isSameTreeBFS(TreeNode p, TreeNode q) {
-        if (null == p && null == q) return true;
-        if (null == p ^ null == q) return false;
+        if (null == p && null == q)
+            return true;
+        if (null == p ^ null == q)
+            return false;
         Queue<TreeNode> pLevelQueue = new LinkedList<>();
         Queue<TreeNode> qLevelQueue = new LinkedList<>();
         pLevelQueue.offer(p);
@@ -393,19 +422,27 @@ public class LinkedTreeUtil {
         while (!pLevelQueue.isEmpty() && !qLevelQueue.isEmpty()) {
             int size1 = pLevelQueue.size();
             int size2 = qLevelQueue.size();
-            if (size1 != size2) return false;
+            if (size1 != size2)
+                return false;
             for (int i = 0; i < size1; i++) {
                 TreeNode pNode = pLevelQueue.poll();
                 TreeNode qNode = qLevelQueue.poll();
-                if (pNode.val != qNode.val) return false;
+                if (pNode.val != qNode.val)
+                    return false;
                 // 必须要判断左右节点，否则后面offer，对于null 2, 2 null这种分支就相等了
-                if (null == pNode.left ^ null == qNode.left) return false;
-                if (null == pNode.right ^ null == qNode.right) return false;
+                if (null == pNode.left ^ null == qNode.left)
+                    return false;
+                if (null == pNode.right ^ null == qNode.right)
+                    return false;
 
-                if (null != pNode.left) pLevelQueue.offer(pNode.left);
-                if (null != pNode.right) pLevelQueue.offer(pNode.right);
-                if (null != qNode.left) qLevelQueue.offer(qNode.left);
-                if (null != qNode.right) qLevelQueue.offer(qNode.right);
+                if (null != pNode.left)
+                    pLevelQueue.offer(pNode.left);
+                if (null != pNode.right)
+                    pLevelQueue.offer(pNode.right);
+                if (null != qNode.left)
+                    qLevelQueue.offer(qNode.left);
+                if (null != qNode.right)
+                    qLevelQueue.offer(qNode.right);
             }
         }
         return true;
@@ -449,7 +486,8 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode insertIntoBSTLevelOrder(TreeNode root, int val) {
-        if (root == null) return new TreeNode(val);
+        if (root == null)
+            return new TreeNode(val);
         Queue<TreeNode> queue = new LinkedList<>();
         queue.offer(root);
 
@@ -482,14 +520,17 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode deleteNode(TreeNode root, int key) {
-        if (null == root) return root;
+        if (null == root)
+            return root;
         if (key < root.val) {
             root.left = deleteNode(root.left, key);
         } else if (key > root.val) {
             root.right = deleteNode(root.right, key);
         } else {
-            if (null == root.left) return root.right;
-            if (null == root.right) root = root.left;
+            if (null == root.left)
+                return root.right;
+            if (null == root.right)
+                root = root.left;
             // 重组左右子树
             // 将右子树最小节点作为新root
             TreeNode minNode = getMin(root.right);
@@ -500,7 +541,8 @@ public class LinkedTreeUtil {
     }
 
     public static TreeNode getMin(TreeNode root) {
-        while (null != root.left) root = root.left;
+        while (null != root.left)
+            root = root.left;
         return root;
     }
 
@@ -513,9 +555,12 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode trimBST(TreeNode root, int low, int high) {
-        if (null == root) return null;
-        if (root.val < low) return root.right;
-        if (root.val > high) return root.left;
+        if (null == root)
+            return null;
+        if (root.val < low)
+            return root.right;
+        if (root.val > high)
+            return root.left;
         // 在范围内
         root.left = trimBST(root.left, low, high);
         root.right = trimBST(root.right, low, high);
@@ -534,7 +579,8 @@ public class LinkedTreeUtil {
     }
 
     public static int convertBSTBackTracking(TreeNode root, int sum) {
-        if (null == root) return sum;
+        if (null == root)
+            return sum;
         sum = convertBSTBackTracking(root.right, sum);
         root.val += sum;
         sum = root.val;
@@ -543,7 +589,8 @@ public class LinkedTreeUtil {
     }
 
     public static List<TreeNode> generateBST(int n) {
-        if (0 == n) return new ArrayList<>();
+        if (0 == n)
+            return new ArrayList<>();
         return buildBST(n, 1, n);
     }
 
@@ -572,7 +619,8 @@ public class LinkedTreeUtil {
     }
 
     public static List<String> generateBracket(int n) {
-        if (0 == n) return new ArrayList<>();
+        if (0 == n)
+            return new ArrayList<>();
         List<String> res = new ArrayList<>();
         generateBracketTrack(n, 0, 0, "", res);
         return res;
@@ -589,21 +637,25 @@ public class LinkedTreeUtil {
             res.add(path);
             return;
         }
-        if (l < n) generateBracketTrack(n, l + 1, r, path + "(", res);
-        if (r < l) generateBracketTrack(n, l, r + 1, path + ")", res);
+        if (l < n)
+            generateBracketTrack(n, l + 1, r, path + "(", res);
+        if (r < l)
+            generateBracketTrack(n, l, r + 1, path + ")", res);
     }
 
     /**
      * 递归实现前序遍历
      * time complexity: O(n), space complexity: 虽然没用到额外变量，但这里的空间复杂度就是auxiliary space
-     * 但是auxiliary space，最好（如balanced binary tree，log₂(n) <=h<=log₂(n)+1，所以只要logn次）O(logn), 最坏O(n)
+     * 但是auxiliary space，最好（如balanced binary tree，log₂(n)
+     * <=h<=log₂(n)+1，所以只要logn次）O(logn), 最坏O(n)
      * 在这里，auxiliary space是递归深度带来的额外内存开销
      *
      * @param root
      * @param res
      */
     public void preorderBackTracking(TreeNode root, List<Integer> res) {
-        if (null == root) return;
+        if (null == root)
+            return;
         res.add(root.val);
         preorderBackTracking(root.left, res);
         preorderBackTracking(root.right, res);
@@ -620,7 +672,8 @@ public class LinkedTreeUtil {
      * @param res
      */
     public void inorderBackTracking(TreeNode root, List<Integer> res) {
-        if (null == root) return;
+        if (null == root)
+            return;
         inorderBackTracking(root.left, res);
         res.add(root.val);
         inorderBackTracking(root.right, res);
@@ -637,7 +690,8 @@ public class LinkedTreeUtil {
      * @param res
      */
     public void postorderBackTracking(TreeNode root, List<Integer> res) {
-        if (null == root) return;
+        if (null == root)
+            return;
         postorderBackTracking(root.left, res);
         postorderBackTracking(root.right, res);
         res.add(root.val);
@@ -656,7 +710,8 @@ public class LinkedTreeUtil {
      */
     public List<List<Integer>> levelOrder(TreeNode root) {
         List<List<Integer>> res = new ArrayList<>();
-        if (null == root) return res;
+        if (null == root)
+            return res;
         // 使用队列记录同一层元素
         Queue<TreeNode> levelQueue = new LinkedList<>();
         levelQueue.offer(root);
@@ -666,8 +721,10 @@ public class LinkedTreeUtil {
             for (int i = 0; i < size; i++) {
                 TreeNode node = levelQueue.poll();
                 level.add(node.val);
-                if (null != node.left) levelQueue.offer(node.left);
-                if (null != node.right) levelQueue.offer(node.right);
+                if (null != node.left)
+                    levelQueue.offer(node.left);
+                if (null != node.right)
+                    levelQueue.offer(node.right);
             }
             res.add(level);
         }
@@ -694,8 +751,10 @@ public class LinkedTreeUtil {
             // 访问根
             res.add(node.val);
             // 压右再压左
-            if (node.right != null) stack.push(node.right);
-            if (node.left != null) stack.push(node.left);
+            if (node.right != null)
+                stack.push(node.right);
+            if (node.left != null)
+                stack.push(node.left);
         }
         return res;
     }
@@ -747,8 +806,10 @@ public class LinkedTreeUtil {
             // 访问根：相当于倒序
             resQueue.addFirst(node.val);
             // 先压左再压右
-            if (node.left != null) stack.push(node.left);
-            if (node.right != null) stack.push(node.right);
+            if (node.left != null)
+                stack.push(node.left);
+            if (node.right != null)
+                stack.push(node.right);
         }
         return resQueue;
     }
@@ -760,9 +821,11 @@ public class LinkedTreeUtil {
      * @param res
      */
     public void multiNodeTreePreorderBackTracking(MultiTreeNode root, List<Integer> res) {
-        if (null == root) return;
+        if (null == root)
+            return;
         res.add(root.val);
-        for (MultiTreeNode child : root.children) multiNodeTreePreorderBackTracking(child, res);
+        for (MultiTreeNode child : root.children)
+            multiNodeTreePreorderBackTracking(child, res);
     }
 
     /**
@@ -773,7 +836,8 @@ public class LinkedTreeUtil {
      */
     public static List<Integer> multiNodeTreePreorder(MultiTreeNode root) {
         List<Integer> res = new ArrayList<>();
-        if (null == root) return res;
+        if (null == root)
+            return res;
         Stack<MultiTreeNode> stack = new Stack<>();
         stack.push(root);
         while (!stack.isEmpty()) {
@@ -803,7 +867,8 @@ public class LinkedTreeUtil {
      */
     public static List<List<Integer>> multiNodeTreeLevelOrder(MultiTreeNode root) {
         List<List<Integer>> res = new ArrayList<>();
-        if (null == root) return res;
+        if (null == root)
+            return res;
         LinkedList<MultiTreeNode> queue = new LinkedList<>();
         queue.offer(root);
         while (!queue.isEmpty()) {
@@ -832,15 +897,20 @@ public class LinkedTreeUtil {
      */
     public static List<Integer> rightSideView(TreeNode root) {
         List<Integer> res = new ArrayList<>();
+        if (null == root)
+            return res;
         Queue<TreeNode> level = new LinkedList<>();
         level.offer(root);
         while (!level.isEmpty()) {
             int size = level.size();
             for (int i = 0; i < size; i++) {
                 TreeNode node = level.poll();
-                if (i == size - 1) res.add(node.val);
-                if (null != node.left) level.offer(node.left);
-                if (null != node.right) level.offer(node.right);
+                if (i == size - 1)
+                    res.add(node.val);
+                if (null != node.left)
+                    level.offer(node.left);
+                if (null != node.right)
+                    level.offer(node.right);
             }
         }
         return res;
@@ -855,17 +925,20 @@ public class LinkedTreeUtil {
      */
     public static List<Double> averageOfLevels(TreeNode root) {
         List<Double> res = new ArrayList<>();
-        if (null == root) return res;
-        LinkedList<TreeNode> queue = new LinkedList();
+        if (null == root)
+            return res;
+        pLevelQueue<TreeNode> queue = new LinkedList();
         queue.offer(root);
         while (!queue.isEmpty()) {
             int size = queue.size();
-            int sum = 0;
+            long sum = 0;
             for (int i = 0; i < size; i++) {
                 TreeNode node = queue.poll();
                 sum += node.val;
-                if (null != node.left) queue.offer(node.left);
-                if (null != node.right) queue.offer(node.right);
+                if (null != node.left)
+                    queue.offer(node.left);
+                if (null != node.right)
+                    queue.offer(node.right);
             }
             res.add(sum * 1.0 / size);
         }
@@ -882,7 +955,8 @@ public class LinkedTreeUtil {
     public static List<List<Integer>> levelOrderBottom(TreeNode root) {
         // 用队列存储结果，保持逆序
         LinkedList<List<Integer>> res = new LinkedList<>();
-        if (null == root) return res;
+        if (null == root)
+            return res;
         // 层队列
         LinkedList<TreeNode> queue = new LinkedList<>();
         queue.offer(root);
@@ -892,8 +966,10 @@ public class LinkedTreeUtil {
             for (int i = 0; i < size; i++) {
                 TreeNode node = queue.poll();
                 level.add(node.val);
-                if (null != node.left) queue.offer(node.left);
-                if (null != node.right) queue.offer(node.right);
+                if (null != node.left)
+                    queue.offer(node.left);
+                if (null != node.right)
+                    queue.offer(node.right);
             }
             res.addFirst(level);
         }
@@ -902,17 +978,21 @@ public class LinkedTreeUtil {
 
     public static List<Integer> largestValue(TreeNode root) {
         List<Integer> res = new ArrayList<>();
-        if (null == root) return res;
+        if (null == root)
+            return res;
         LinkedList<TreeNode> queue = new LinkedList<>();
         queue.offer(root);
         while (!queue.isEmpty()) {
             int size = queue.size();
-            int max = 0;
+            int max = Integer.MIN_VALUE;
             for (int i = 0; i < size; i++) {
                 TreeNode node = queue.poll();
-                if (node.val > max) max = node.val;
-                if (null != node.left) queue.offer(node.left);
-                if (null != node.right) queue.offer(node.right);
+                if (node.val > max)
+                    max = node.val;
+                if (null != node.left)
+                    queue.offer(node.left);
+                if (null != node.right)
+                    queue.offer(node.right);
             }
             res.add(max);
         }
@@ -928,7 +1008,8 @@ public class LinkedTreeUtil {
      */
     public static Node connect(Node root) {
         LinkedList<Node> queue = new LinkedList<>();
-        if (null == root) return root;
+        if (null == root)
+            return root;
         queue.offer(root);
         while (!queue.isEmpty()) {
             int size = queue.size();
@@ -939,8 +1020,10 @@ public class LinkedTreeUtil {
                     prev.next = node;
                 }
                 prev = node;
-                if (null != node.left) queue.offer(node.left);
-                if (null != node.right) queue.offer(node.right);
+                if (null != node.left)
+                    queue.offer(node.left);
+                if (null != node.right)
+                    queue.offer(node.right);
             }
         }
         return root;
@@ -955,15 +1038,18 @@ public class LinkedTreeUtil {
      */
     public static int maxDepth(TreeNode root) {
         int depth = 0;
-        if (null == root) return depth;
+        if (null == root)
+            return depth;
         LinkedList<TreeNode> queue = new LinkedList<>();
         queue.offer(root);
         while (!queue.isEmpty()) {
             int size = queue.size();
             for (int i = 0; i < size; i++) {
                 TreeNode node = queue.poll();
-                if (null != node.left) queue.offer(node.left);
-                if (null != node.right) queue.offer(node.right);
+                if (null != node.left)
+                    queue.offer(node.left);
+                if (null != node.right)
+                    queue.offer(node.right);
             }
             depth++;
         }
@@ -981,12 +1067,14 @@ public class LinkedTreeUtil {
      * @return
      */
     public static int maxDepthBackTracking(TreeNode root) {
-        if (null == root) return 0;
+        if (null == root)
+            return 0;
         return Math.max(maxDepthBackTracking(root.left), maxDepthBackTracking(root.right)) + 1;
     }
 
     public static int nTreeMaxDepth(MultiTreeNode root) {
-        if (null == root) return 0;
+        if (null == root)
+            return 0;
         Queue<MultiTreeNode> levelQueue = new LinkedList<>();
         levelQueue.offer(root);
         int depth = 0;
@@ -1016,7 +1104,8 @@ public class LinkedTreeUtil {
      * @return
      */
     public static int nTreeMaxDepthBackTracking(MultiTreeNode root) {
-        if (null == root) return 0;
+        if (null == root)
+            return 0;
 
         int max = 0;
         if (null != root.children) {
@@ -1036,7 +1125,8 @@ public class LinkedTreeUtil {
      */
     public static int minDepth(TreeNode root) {
         int depth = 0;
-        if (null == root) return depth;
+        if (null == root)
+            return depth;
         LinkedList<TreeNode> queue = new LinkedList<>();
         queue.offer(root);
         while (!queue.isEmpty()) {
@@ -1044,9 +1134,12 @@ public class LinkedTreeUtil {
             depth++;
             for (int i = 0; i < size; i++) {
                 TreeNode node = queue.poll();
-                if (null == node.left && null == node.right) return depth;
-                if (null != node.left) queue.offer(node.left);
-                if (null != node.right) queue.offer(node.right);
+                if (null == node.left && null == node.right)
+                    return depth;
+                if (null != node.left)
+                    queue.offer(node.left);
+                if (null != node.right)
+                    queue.offer(node.right);
             }
         }
         return depth;
@@ -1065,10 +1158,13 @@ public class LinkedTreeUtil {
      * @return
      */
     public static int minDepthDFS(TreeNode root) {
-        if (null == root) return 0;
+        if (null == root)
+            return 0;
 
-        if (null == root.left) return minDepthDFS(root.right) + 1;
-        if (null == root.right) return minDepthDFS(root.left) + 1;
+        if (null == root.left)
+            return minDepthDFS(root.right) + 1;
+        if (null == root.right)
+            return minDepthDFS(root.left) + 1;
 
         // 两边都有，才取最小
         return Math.min(minDepth(root.left), minDepth(root.right)) + 1;
@@ -1081,7 +1177,8 @@ public class LinkedTreeUtil {
      * @return
      */
     public static int nTreeMinDepth(MultiTreeNode root) {
-        if (null == root) return 0;
+        if (null == root)
+            return 0;
         int minDepth = 0;
         Queue<MultiTreeNode> levelQueue = new LinkedList<>();
         levelQueue.offer(root);
@@ -1109,12 +1206,13 @@ public class LinkedTreeUtil {
      * @return
      */
     public static int nTreeMinDepthBackTracking(MultiTreeNode root) {
-        if (null == root) return 0;
-        int minDepth = 0;
-        if (null != root.children && !root.children.isEmpty()) {
-            for (MultiTreeNode node : root.children) {
-                minDepth = Math.min(minDepth, nTreeMinDepthBackTracking(node));
-            }
+        if (null == root)
+            return 0;
+        if (null == root.children || root.children.isEmpty())
+            return 1;
+        int minDepth = Integer.MAX_VALUE;
+        for (MultiTreeNode child : root.children) {
+            minDepth = Math.min(minDepth, nTreeMinDepthBackTracking(child));
         }
         return minDepth + 1;
     }
@@ -1126,7 +1224,8 @@ public class LinkedTreeUtil {
      * @return
      */
     public static int countNodes(TreeNode root) {
-        if (null == root) return 0;
+        if (null == root)
+            return 0;
         Queue<TreeNode> levelQueue = new LinkedList<>();
         levelQueue.offer(root);
         int count = 0;
@@ -1135,15 +1234,18 @@ public class LinkedTreeUtil {
             for (int i = 0; i < size; i++) {
                 TreeNode node = levelQueue.poll();
                 count++;
-                if (null != node.left) levelQueue.offer(node.left);
-                if (null != node.right) levelQueue.offer(node.right);
+                if (null != node.left)
+                    levelQueue.offer(node.left);
+                if (null != node.right)
+                    levelQueue.offer(node.right);
             }
         }
         return count;
     }
 
     public static int countNodesBackTracking(TreeNode root) {
-        if (null == root) return 0;
+        if (null == root)
+            return 0;
         return countNodesBackTracking(root.left) + countNodesBackTracking(root.right) + 1;
     }
 
@@ -1158,15 +1260,18 @@ public class LinkedTreeUtil {
      * @return
      */
     public static boolean isBalancedBackTracking(TreeNode root) {
-        if (null == root) return true;
+        if (null == root)
+            return true;
         int lHeight = getDepth(root.left);
         int rHeight = getDepth(root.right);
-        if (Math.abs(lHeight - rHeight) > 1) return false;
+        if (Math.abs(lHeight - rHeight) > 1)
+            return false;
         return isBalancedBackTracking(root.left) && isBalancedBackTracking(root.right);
     }
 
     private static int getDepth(TreeNode root) {
-        if (root == null) return 0;
+        if (root == null)
+            return 0;
         return Math.max(getDepth(root.left), getDepth(root.right)) + 1;
     }
 
@@ -1183,13 +1288,17 @@ public class LinkedTreeUtil {
      * @return
      */
     public static int isBalancedBackTracking2(TreeNode root) {
-        if (null == root) return 0;
+        if (null == root)
+            return 0;
         int leftDepth = isBalancedBackTracking2(root.left);
-        if (leftDepth == -1) return -1;
+        if (leftDepth == -1)
+            return -1;
         int rightDepth = isBalancedBackTracking2(root.right);
-        if (rightDepth == -1) return -1;
+        if (rightDepth == -1)
+            return -1;
         // 左右深度差不平衡
-        if (Math.abs(leftDepth - rightDepth) > 1) return -1;
+        if (Math.abs(leftDepth - rightDepth) > 1)
+            return -1;
         // 这里是求最大深度的方式，即当前深度
         return Math.max(leftDepth, rightDepth) + 1;
     }
@@ -1202,7 +1311,8 @@ public class LinkedTreeUtil {
      * @return
      */
     public static boolean isBalancedLevelOrder(TreeNode root) {
-        if (null == root) return true;
+        if (null == root)
+            return true;
         Queue<TreeNode> levelQueue = new LinkedList<>();
         levelQueue.offer(root);
         int minDepth = 0, curDepth = 0;
@@ -1217,9 +1327,12 @@ public class LinkedTreeUtil {
                     minDepth = curDepth;
                     finishedMinDepth = true;
                 }
-                if (Math.abs(curDepth - minDepth) > 1) return false;
-                if (null != node.left) levelQueue.offer(node.left);
-                if (null != node.right) levelQueue.offer(node.right);
+                if (Math.abs(curDepth - minDepth) > 1)
+                    return false;
+                if (null != node.left)
+                    levelQueue.offer(node.left);
+                if (null != node.right)
+                    levelQueue.offer(node.right);
             }
         }
         return true;
@@ -1240,7 +1353,8 @@ public class LinkedTreeUtil {
      * @param res
      */
     public static void binaryTreePaths(TreeNode root, List<Integer> path, List<String> res) {
-        if (null == root) return;
+        if (null == root)
+            return;
         path.add(root.val);
         if (null == root.left && null == root.right) {// 叶子节点
             res.add(path.stream().map(e -> String.valueOf(e)).collect(Collectors.joining("->")));
@@ -1267,7 +1381,8 @@ public class LinkedTreeUtil {
      * @param res
      */
     public static void binaryTreePaths2(TreeNode root, String path, List<String> res) {
-        if (null == root) return;
+        if (null == root)
+            return;
         path += root.val;
         if (null == root.left && null == root.right) {
             res.add(path);
@@ -1302,8 +1417,10 @@ public class LinkedTreeUtil {
                     res.add(path);
                 } else {
                     path += "->";
-                    if (node.left != null) queue.offer(new NodePath(node.left, path));
-                    if (node.right != null) queue.offer(new NodePath(node.right, path));
+                    if (node.left != null)
+                        queue.offer(new NodePath(node.left, path));
+                    if (node.right != null)
+                        queue.offer(new NodePath(node.right, path));
                 }
             }
         }
@@ -1328,7 +1445,8 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode invertTree(TreeNode root) {
-        if (root == null) return null;
+        if (root == null)
+            return null;
 
         Queue<TreeNode> queue = new LinkedList<>();
         queue.offer(root);
@@ -1341,8 +1459,10 @@ public class LinkedTreeUtil {
             node.left = node.right;
             node.right = tmp;
 
-            if (node.left != null) queue.offer(node.left);
-            if (node.right != null) queue.offer(node.right);
+            if (node.left != null)
+                queue.offer(node.left);
+            if (node.right != null)
+                queue.offer(node.right);
         }
         return root;
     }
@@ -1358,11 +1478,11 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode invertTreeDFS(TreeNode root) {
-        if (null == root) return null;
-        TreeNode l = invertTreeDFS(root.left);
-        TreeNode r = invertTreeDFS(root.right);
-        root.left = r;
-        root.right = l;
+        if (null == root)
+            return null;
+        TreeNode tmp = root.left;
+        root.left = invertTreeDFS(root.right);
+        root.right = invertTreeDFS(tmp);
         return root;
     }
 
@@ -1403,7 +1523,8 @@ public class LinkedTreeUtil {
      * @param index
      */
     public static TreeNode constructCompleteTreeBackTracking(int[] nums, int index) {
-        if (index >= nums.length) return null;
+        if (index >= nums.length)
+            return null;
         TreeNode root = new TreeNode(nums[index]);
         root.left = constructCompleteTreeBackTracking(nums, 2 * index + 1);
         root.right = constructCompleteTreeBackTracking(nums, 2 * index + 2);
@@ -1418,7 +1539,8 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode constructTreeWithLevelOrder(Integer[] nums) {
-        if (null == nums || nums.length < 1 || nums[0] == null) return null;
+        if (null == nums || nums.length < 1 || nums[0] == null)
+            return null;
         // 层序遍历的思路
         Queue<TreeNode> levelQueue = new LinkedList<>();
         TreeNode root = new TreeNode(nums[0]);
@@ -1445,20 +1567,21 @@ public class LinkedTreeUtil {
 
     /**
      * 层序数组
-     *
+     * 
      * @param nums
      * @return
      */
     public static MultiTreeNode constructTreeWithNTree(Integer[] nums) {
-        if (null == nums || nums.length < 1) return null;
+        if (null == nums || nums.length < 1)
+            return null;
         int i = 0;
         Queue<MultiTreeNode> levelQueue = new LinkedList<>();
         MultiTreeNode root = new MultiTreeNode(nums[0]);
         levelQueue.offer(root);
-        i = 2;
+        i = 1;
         while (!levelQueue.isEmpty() && i < nums.length) {
             MultiTreeNode node = levelQueue.poll();
-            while (i < nums.length && nums[i] != null) {// 加入children
+            while (i < nums.length && null != nums[i]) {// 加入children
                 MultiTreeNode newNode = new MultiTreeNode(nums[i]);
                 node.children.add(newNode);
                 levelQueue.offer(newNode);
@@ -1469,23 +1592,23 @@ public class LinkedTreeUtil {
         return root;
     }
 
-// if (null == nums || nums.length < 1 || nums[0] == null) return null;
-//    Queue<MultiTreeNode> levelQueue = new LinkedList<>();
-//    MultiTreeNode root = new MultiTreeNode(nums[0]);
-//        levelQueue.offer(root);
-//    int i = 1;
-//        while (!levelQueue.isEmpty() && i < nums.length) {
-//        MultiTreeNode node = levelQueue.poll();
-//        node.children = new ArrayList<>();
-//        while (i < nums.length && null != nums[i]) {
-//            MultiTreeNode child = new MultiTreeNode(nums[i]);
-//            node.children.add(child);
-//            levelQueue.offer(child);
-//            i++;
-//        }
-//        i++;// 跳过下一个null
-//    }
-//        return root;
+    // if (null == nums || nums.length < 1 || nums[0] == null) return null;
+    // Queue<MultiTreeNode> levelQueue = new LinkedList<>();
+    // MultiTreeNode root = new MultiTreeNode(nums[0]);
+    // levelQueue.offer(root);
+    // int i = 1;
+    // while (!levelQueue.isEmpty() && i < nums.length) {
+    // MultiTreeNode node = levelQueue.poll();
+    // node.children = new ArrayList<>();
+    // while (i < nums.length && null != nums[i]) {
+    // MultiTreeNode child = new MultiTreeNode(nums[i]);
+    // node.children.add(child);
+    // levelQueue.offer(child);
+    // i++;
+    // }
+    // i++;// 跳过下一个null
+    // }
+    // return root;
 
     /**
      * 递归（分治法）
@@ -1498,15 +1621,18 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode constructTree2(int[] nums) {
-        if (null == nums) return null;
+        if (null == nums)
+            return null;
         return buildTreeWithInPreBackTracking(nums, 0, nums.length - 1);
     }
 
     public static TreeNode buildTreeWithInPreBackTracking(int[] nums, int start, int end) {
-        if (null == nums) return null;
+        if (null == nums)
+            return null;
         int maxIndex = 0;
         for (int i = start; i <= end; i++) {
-            if (nums[i] > nums[maxIndex]) maxIndex = i;
+            if (nums[i] > nums[maxIndex])
+                maxIndex = i;
         }
         TreeNode root = new TreeNode(nums[maxIndex]);
         root.left = buildTreeWithInPreBackTracking(nums, start, maxIndex - 1);
@@ -1519,31 +1645,40 @@ public class LinkedTreeUtil {
      * <p>
      * 每个节点最多出入队列一次，所以时间复杂度是O(n)
      * tc: O(n), sc: O(n)
-     *
+     * 
      * @param root
      * @return
      */
     public static boolean isSymmetric2(TreeNode root) {
-        if (null == root) return false;
+        if (null == root)
+            return false;
         Queue<TreeNode> levelQueue = new LinkedList<>();
         levelQueue.offer(root.left);
         levelQueue.offer(root.right);
         while (!levelQueue.isEmpty()) {
             TreeNode left = levelQueue.poll();
             TreeNode right = levelQueue.poll();
-            if (null == left && null == right) continue;
-            if (null == left || null == right) return false;
-            if (left.val != right.val) return false;
+            if (null == left && null == right)
+                continue;
+            if (null == left || null == right)
+                return false;
+            if (left.val != right.val)
+                return false;
             levelQueue.offer(left.left);
             levelQueue.offer(right.right);
             levelQueue.offer(left.right);
-            levelQueue.offer(left.left);
+            levelQueue.offer(right.left);
         }
         return true;
     }
 
+    /**
+     * 代码最简洁
+     * tc: O(n), sc: O(h)，平衡树时，O(logn)，比层序遍历更优
+     */
     public static boolean isSymmetric3(TreeNode root) {
-        if (null == root) return true;
+        if (null == root)
+            return true;
         return symTrack(root.left, root.right);
     }
 
@@ -1556,14 +1691,18 @@ public class LinkedTreeUtil {
      * @return
      */
     public static boolean symTrack(TreeNode left, TreeNode right) {
-        if (null == left && null == right) return true;
-        if (null == left || null == right) return false;
+        if (null == left && null == right)
+            return true;
+        if (null == left || null == right)
+            return false;
         return left.val == right.val && symTrack(left.left, right.right) && symTrack(left.right, right.left);
     }
 
     public static int sumOfLeftLeaves(TreeNode root) {
-        if (null == root) return 0;
-        if (null == root.left && null == root.right) return 0;
+        if (null == root)
+            return 0;
+        if (null == root.left && null == root.right)
+            return 0;
         Queue<TreeNode> levelQueue = new LinkedList<>();
         levelQueue.offer(root);
         int res = 0;
@@ -1571,16 +1710,20 @@ public class LinkedTreeUtil {
             int size = levelQueue.size();
             for (int i = 0; i < size; i++) {
                 TreeNode node = levelQueue.poll();
-                if (i == 0 && null == node.left && null == node.right) res += node.val;
-                if (null != node.left) levelQueue.offer(node.left);
-                if (null != node.right) levelQueue.offer(node.right);
+                if (i == 0 && null == node.left && null == node.right)
+                    res += node.val;
+                if (null != node.left)
+                    levelQueue.offer(node.left);
+                if (null != node.right)
+                    levelQueue.offer(node.right);
             }
         }
         return res;
     }
 
     public static int findBottomLeft(TreeNode root) {
-        if (null == root) return 0;
+        if (null == root)
+            return 0;
         Queue<TreeNode> levelQueue = new LinkedList<>();
         levelQueue.offer(root);
         int res = 0;
@@ -1588,18 +1731,23 @@ public class LinkedTreeUtil {
             int size = levelQueue.size();
             for (int i = 0; i < size; i++) {
                 TreeNode node = levelQueue.poll();
-                if (i == 0) res = node.val;
-                if (null != node.left) levelQueue.offer(node.left);
-                if (null != node.right) levelQueue.offer(node.right);
+                if (i == 0)
+                    res = node.val;
+                if (null != node.left)
+                    levelQueue.offer(node.left);
+                if (null != node.right)
+                    levelQueue.offer(node.right);
             }
         }
         return res;
     }
 
     public static boolean hasPathSum(TreeNode root, int targetSum) {
-        if (null == root) return false;
+        if (null == root)
+            return false;
         // 到叶子节点才终止
-        if (root.left == null && root.right == null) return targetSum == root.val;
+        if (root.left == null && root.right == null)
+            return targetSum == root.val;
         targetSum -= root.val;
         return hasPathSum(root.left, targetSum) || hasPathSum(root.right, targetSum);
     }
