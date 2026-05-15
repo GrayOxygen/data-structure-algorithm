@@ -82,7 +82,7 @@ class DPUtilTest {
         Assertions.assertEquals(15, DPUtil.minCostClimbingStair(new int[]{10, 15, 20}));
         Assertions.assertEquals(6, DPUtil.minCostClimbingStair(new int[]{1, 100, 1, 1, 1, 100, 1, 1, 100, 1}));
     }
-
+    
     /**
      * 给定数组 cost 长度为 n，其中 cost[i] 表示站在第 i 个台阶上时需要支付的费用。
      * 每次你可以从当前台阶向上爬 1 到 k 个台阶（任意一个步长），到达某个台阶时要支付该台阶对应的 cost。
@@ -108,7 +108,7 @@ class DPUtilTest {
         Assertions.assertEquals(3, DPUtil.maxWays(3, 2));
         Assertions.assertEquals(7, DPUtil.maxWays(4, 3));
         Assertions.assertEquals(8, DPUtil.maxWays(5, 2));
-
+        
         Assertions.assertEquals(3, DPUtil.maxWaysBackTracking(3, 2));
         Assertions.assertEquals(7, DPUtil.maxWaysBackTracking(4, 3));
         Assertions.assertEquals(8, DPUtil.maxWaysBackTracking(5, 2));

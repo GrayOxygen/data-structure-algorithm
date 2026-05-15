@@ -1494,7 +1494,9 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode constructTree(int[] nums) {
-        Stack<TreeNode> stack = new Stack<>();
+        if (null == nums || nums.length == 0)
+            return null;
+        Deque<TreeNode> stack = new ArrayDeque<>();
         for (int num : nums) {
             TreeNode cur = new TreeNode(num);
             while (!stack.isEmpty() && (stack.peek().val < num)) {
@@ -1513,9 +1515,11 @@ public class LinkedTreeUtil {
     }
 
     public static TreeNode constructCompleteTree(int[] nums) {
+        if (null == nums || nums.length == 0)
+            return null;
         return constructCompleteTreeBackTracking(nums, 0);
     }
-
+    
     /**
      * 根据数组构建完全二叉树，也是堆
      *
@@ -1523,11 +1527,41 @@ public class LinkedTreeUtil {
      * @param index
      */
     public static TreeNode constructCompleteTreeBackTracking(int[] nums, int index) {
-        if (index >= nums.length)
+        if (index < 0 || index >= nums.length)
             return null;
         TreeNode root = new TreeNode(nums[index]);
         root.left = constructCompleteTreeBackTracking(nums, 2 * index + 1);
         root.right = constructCompleteTreeBackTracking(nums, 2 * index + 2);
+        return root;
+    }
+    
+    /**
+     * 迭代版本：用队列层序构建完全二叉树，避免递归栈深度问题
+     * tc: O(n), sc: O(n)
+     *
+     * @param nums
+     * @return
+     */
+    public static TreeNode constructCompleteTreeIterative(int[] nums) {
+        if (null == nums || nums.length == 0)
+            return null;
+        TreeNode root = new TreeNode(nums[0]);
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+        int i = 1;
+        while (!queue.isEmpty() && i < nums.length) {
+            TreeNode node = queue.poll();
+            // left child
+            if (i < nums.length) {
+                node.left = new TreeNode(nums[i++]);
+                queue.offer(node.left);
+            }
+            // right child
+            if (i < nums.length) {
+                node.right = new TreeNode(nums[i++]);
+                queue.offer(node.right);
+            }
+        }
         return root;
     }
 
@@ -1621,25 +1655,25 @@ public class LinkedTreeUtil {
      * @return
      */
     public static TreeNode constructTree2(int[] nums) {
-        if (null == nums)
+        if (null == nums || nums.length == 0)
             return null;
-        return buildTreeWithInPreBackTracking(nums, 0, nums.length - 1);
+        return buildMaxTreeBackTracking(nums, 0, nums.length - 1);
     }
 
-    public static TreeNode buildTreeWithInPreBackTracking(int[] nums, int start, int end) {
-        if (null == nums)
+    public static TreeNode buildMaxTreeBackTracking(int[] nums, int start, int end) {
+        if (start > end)
             return null;
-        int maxIndex = 0;
+        int maxIndex = start;
         for (int i = start; i <= end; i++) {
             if (nums[i] > nums[maxIndex])
                 maxIndex = i;
         }
         TreeNode root = new TreeNode(nums[maxIndex]);
-        root.left = buildTreeWithInPreBackTracking(nums, start, maxIndex - 1);
-        root.right = buildTreeWithInPreBackTracking(nums, maxIndex + 1, end);
+        root.left = buildMaxTreeBackTracking(nums, start, maxIndex - 1);
+        root.right = buildMaxTreeBackTracking(nums, maxIndex + 1, end);
         return root;
     }
-
+    
     /**
      * 层序遍历的方式：通过进出队列的顺序来检查对称性
      * <p>

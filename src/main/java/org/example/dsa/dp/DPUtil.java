@@ -18,8 +18,10 @@ public class DPUtil {
      * @return
      */
     public static int fibRecursive(int n) {
-        if (n <= 0) return 0;
-        if (n <= 2) return 1;
+        if (n <= 0)
+            return 0;
+        if (n <= 2)
+            return 1;
         return fibRecursive(n - 1) + fibRecursive(n - 2);
     }
 
@@ -30,12 +32,15 @@ public class DPUtil {
      * @return
      */
     public static int fibDP(int n) {
-        if (n <= 0) return 0;
-        if (n <= 2) return 1;
+        if (n <= 0)
+            return 0;
+        if (n <= 2)
+            return 1;
         int[] dp = new int[n + 1];
         dp[1] = 1;
         dp[2] = 1;
-        for (int i = 3; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];
+        for (int i = 3; i <= n; i++)
+            dp[i] = dp[i - 1] + dp[i - 2];
         return dp[n];
     }
 
@@ -46,7 +51,8 @@ public class DPUtil {
      * @return
      */
     public static int climbStairs(int n) {
-        if (n <= 1) return 1;
+        if (n <= 1)
+            return 1;
         // 爬楼梯，每次可爬1-2阶
         return climbStairs(n - 1) + climbStairs(n - 2);
     }
@@ -56,7 +62,8 @@ public class DPUtil {
      * @return
      */
     public static int climbStairsDP(int n) {
-        if (n <= 2) return n;
+        if (n <= 2)
+            return n;
         int[] dp = new int[n + 1];
         dp[1] = 1;
         dp[2] = 2;
@@ -67,7 +74,8 @@ public class DPUtil {
     }
 
     public static int minCostClimbingStair(int[] cost) {
-        if (null == cost || cost.length < 1) return 0;
+        if (null == cost || cost.length < 1)
+            return 0;
         int n = cost.length;
         // 到达第n阶所需花费
         int[] dp = new int[n + 1];
@@ -78,32 +86,34 @@ public class DPUtil {
     }
 
     public static int minCostClimbingStairsWithKSteps(int[] cost, int k) {
-        // 长度不够时，直接返回最小值即最小费用
-        if (k >= cost.length) {
-            int min = Integer.MAX_VALUE;
-            for (int j = 0; j < cost.length; j++) {
-                min = Math.min(min, cost[j]);
-            }
-            return min;
-        }
-
+        if (null == cost || cost.length < 1)
+            return 0;
         int n = cost.length;
         int[] dp = new int[n + 1];
-        // 初始化
-        for (int i = 0; i < k; i++) {
-            dp[i] = cost[i];
+
+        // dp[i] = 到达第 i 阶并支付 cost[i] 的最小总花费
+        // 可以从地面（下标 < 0，花费 0）直接起步，因此前 k 阶天然覆盖
+        for (int i = 0; i < n; i++) {
+            int minPrev = Integer.MAX_VALUE;
+            for (int j = 1; j <= k; j++) {
+                int prev = i - j;
+                int prevCost = prev < 0 ? 0 : dp[prev];
+                minPrev = Math.min(minPrev, prevCost);
+            }
+            dp[i] = cost[i] + minPrev;
         }
 
-        for (int i = k; i <= n; i++) {
-            int min = Integer.MAX_VALUE;
-            for (int j = 1; j <= k; j++) {
-                min = Math.min(min, dp[i - j] + cost[i - j]);
-            }
-            dp[i] = min;
+        // 第 n 阶是顶部，到达顶部无需再付费
+        int minPrev = Integer.MAX_VALUE;
+        for (int j = 1; j <= k; j++) {
+            int prev = n - j;
+            int prevCost = prev < 0 ? 0 : dp[prev];
+            minPrev = Math.min(minPrev, prevCost);
         }
+        dp[n] = minPrev;
+
         return dp[n];
     }
-
 
     /**
      * 思路1：状态移动表达式：dp[i] = dp[i-1] + dp[i-2] + ... + dp[i-k]
@@ -114,12 +124,14 @@ public class DPUtil {
      * @return
      */
     public static int maxWays(int n, int k) {
-        if (0 == n) return 0;
+        if (0 == n)
+            return 0;
         int[] dp = new int[n + 1];
         dp[0] = 1;// 地面也算一种
         for (int i = 1; i <= n; i++) {
             for (int j = 1; j <= k; j++) {
-                if (j > i) continue;// 比如k大于n，则可能得到负数
+                if (j > i)
+                    continue;// 比如k大于n，则可能得到负数
                 dp[i] += dp[i - j];
             }
         }
@@ -127,32 +139,51 @@ public class DPUtil {
     }
 
     /**
-     * 实际上就是求1,2,3,...,n中和为n的排列数，允许选择重复数
-     *
+     * 相当于从1,2,3,...,k中选若干个数，使得和为n，求方案数
+     * 它们的时间复杂度都是 O(nk)，空间复杂度都是 O(n)。
+     * 
      * @param n
      * @param k
      * @return
      */
     public static int maxWaysBackTracking(int n, int k) {
+        memo.clear(); // 每次调用前清空
         return maxWaysTrack(n, k, n);
     }
+    
+    // 加个缓存
+    public static Map<Integer, Integer> memo = new HashMap<>();
 
     public static int maxWaysTrack(int n, int k, int remain) {
-        if (remain == 0) return 1;
+        if (remain == 0)
+            return 1;
+        if (remain < 0)
+            return 0;
+        
+        // 查缓存
+        if (memo.containsKey(remain)) {
+            return memo.get(remain);
+        }
+
         int count = 0;
         for (int i = 1; i <= k; i++) {
-            if (remain - i < 0) continue;
-            if (i > k) continue;
             count += maxWaysTrack(n, k, remain - i);
         }
+
+        // 存缓存
+        memo.put(remain, count);
         return count;
     }
 
     public static int longestStr(int n) {
-        if (n <= 0) return 0;
-        if (n == 1) return 1;
-        if (n == 2) return 2;
-        if (n == 3) return 3;
+        if (n <= 0)
+            return 0;
+        if (n == 1)
+            return 1;
+        if (n == 2)
+            return 2;
+        if (n == 3)
+            return 3;
         int first = 1;
         int second = 2;
         int third = 3;
@@ -187,7 +218,8 @@ public class DPUtil {
                     dp[i][j] = (s.charAt(i) == s.charAt(j)) && dp[i + 1][j - 1];
                 }
 
-                if (dp[i][j]) count++;
+                if (dp[i][j])
+                    count++;
             }
         }
         return count;
@@ -218,7 +250,8 @@ public class DPUtil {
     }
 
     public static int longestPalindromeSubseq(String s) {
-        if (null == s || s == "") return 0;
+        if (null == s || s == "")
+            return 0;
         int n = s.length();
         int[][] dp = new int[n][n];
         for (int i = n - 1; i >= 0; i--) {
@@ -324,11 +357,13 @@ public class DPUtil {
         }
         int prevIndex = -1; // 上一次匹配到的位置
         for (char c : s.toCharArray()) {
-            if (!indexMap.containsKey(c)) return false;
+            if (!indexMap.containsKey(c))
+                return false;
             List<Integer> pos = indexMap.get(c);
             // 在 pos 里二分查找 > prev 的最小值 （就是最近的同字符位置）
             int idx = upperBound(pos, prevIndex);
-            if (idx == pos.size()) return false; // 没找到
+            if (idx == pos.size())
+                return false; // 没找到
             prevIndex = pos.get(idx); // 更新 prev
         }
         return true;
@@ -360,7 +395,8 @@ public class DPUtil {
         int m = s.length(), n = t.length();
         boolean[][] dp = new boolean[m + 1][n + 1];
         // 空字符串都是子串
-        for (int i = 0; i < n; i++) dp[0][i] = true;
+        for (int i = 0; i < n; i++)
+            dp[0][i] = true;
         for (int i = 1; i <= m; i++) {
             for (int j = i; j <= n; j++) {
                 if (s.charAt(i - 1) == t.charAt(j - 1)) {
@@ -400,7 +436,8 @@ public class DPUtil {
         for (char c : s.toCharArray()) {
             // 找最近出现的字母
             pos = next[pos][c - 'a'];
-            if (-1 == pos) return false;
+            if (-1 == pos)
+                return false;
             pos++;
         }
         return true;
@@ -440,7 +477,6 @@ public class DPUtil {
         return dp[m][n];
     }
 
-
     /**
      * 仍然是按两个序列的前i, j个元素来定义dp
      *
@@ -452,8 +488,10 @@ public class DPUtil {
         int m = word1.length(), n = word2.length();
         int[][] dp = new int[m + 1][n + 1];
         // 有空字符串的情况，初始化为另一个字符串长度
-        for (int i = 1; i <= m; i++) dp[i][0] = i;
-        for (int i = 1; i <= n; i++) dp[0][i] = i;
+        for (int i = 1; i <= m; i++)
+            dp[i][0] = i;
+        for (int i = 1; i <= n; i++)
+            dp[0][i] = i;
 
         for (int i = 1; i <= m; i++) {
             for (int j = 1; j <= n; j++) {
@@ -471,8 +509,10 @@ public class DPUtil {
         int m = word1.length(), n = word2.length();
         int[][] dp = new int[m + 1][n + 1];
         // 初始化
-        for (int k = 0; k <= n; k++) dp[0][k] = k;
-        for (int k = 0; k <= n; k++) dp[k][0] = k;
+        for (int k = 0; k <= n; k++)
+            dp[0][k] = k;
+        for (int k = 0; k <= n; k++)
+            dp[k][0] = k;
         for (int i = 1; i <= m; i++) {
             for (int j = 1; j <= n; j++) {
                 if (word1.charAt(i - 1) == word2.charAt(j - 1)) {
@@ -532,7 +572,7 @@ public class DPUtil {
     /**
      * 滑动窗口实现
      * 例子
-     * //      1 2 3 4 5
+     * // 1 2 3 4 5
      * //2 3 4 5
      *
      * @param nums1
@@ -568,13 +608,16 @@ public class DPUtil {
      * @return
      */
     public static int lengthOfLIS(int[] nums) {
-        if (null == nums) return 0;
-        if (nums.length <= 1) return 1;
+        if (null == nums)
+            return 0;
+        if (nums.length <= 1)
+            return 1;
 
         int n = nums.length;
         int[] dp = new int[n];
         // 初始化
-        for (int i = 0; i < n; i++) dp[i] = 1;
+        for (int i = 0; i < n; i++)
+            dp[i] = 1;
 
         int max = 0;
         for (int i = 1; i < n; i++) {
@@ -596,12 +639,14 @@ public class DPUtil {
      * @return
      */
     public static int findLengthOfLIS(int[] nums) {
-        if (null == nums || nums.length <= 0) return 0;
+        if (null == nums || nums.length <= 0)
+            return 0;
         int n = nums.length;
         int[] dp = new int[n];
         int max = 0;
         // 初始化为1
-        for (int i = 0; i < n; i++) dp[i] = 1;
+        for (int i = 0; i < n; i++)
+            dp[i] = 1;
         for (int i = 1; i < n; i++) {
             if (nums[i] > nums[i - 1]) {
                 dp[i] = dp[i - 1] + 1;
@@ -619,7 +664,8 @@ public class DPUtil {
      * @return
      */
     public static int findLengthOfLIS2(int[] nums) {
-        if (null == nums || nums.length <= 0) return 0;
+        if (null == nums || nums.length <= 0)
+            return 0;
         int n = nums.length;
         // dp[i] 第i个元素结尾时，最长连续子序列长度
         int cur = 1, max = 1;
@@ -646,7 +692,8 @@ public class DPUtil {
         int[] dp = new int[n + 1];
         int max = nums[0];
         // 初始化为自己
-        for (int i = 1; i <= n; i++) dp[i] = nums[i - 1];
+        for (int i = 1; i <= n; i++)
+            dp[i] = nums[i - 1];
         for (int i = 1; i <= n; i++) {
             dp[i] = Math.max(dp[i - 1] + nums[i - 1], nums[i - 1]);
             max = Math.max(max, dp[i]);
@@ -659,9 +706,9 @@ public class DPUtil {
      * <p>
      * 解释：如从重量1价值15，重量3价值20，重量4价值30中选出若干物品的最大价值，要求总重量不超过5
      * 先看只选a，在若干价值下的最大值，然后在选a的基础上，再选个b，会发现结果要判断是否选b
-     * 0   1   2   3   4   5
-     * a  15 15  15  15  15  15
-     * b  15 15  15  20  35  35
+     * 0 1 2 3 4 5
+     * a 15 15 15 15 15 15
+     * b 15 15 15 20 35 35
      * c
      *
      * @param weights
@@ -671,7 +718,8 @@ public class DPUtil {
      */
     public static int simpleBag(int[] weights, int[] values, int weightLimit) {
         int n = weights.length;
-        if (n == 0 || 0 == weightLimit) return 0;
+        if (n == 0 || 0 == weightLimit)
+            return 0;
         // dp[i][j]:dp[前i个物品][背包承重]的最大价值
         int[][] dp = new int[n + 1][weightLimit + 1];
 
@@ -703,7 +751,8 @@ public class DPUtil {
      */
     public static int simpleBagByRollArray(int[] weights, int[] values, int bag) {
         int n = weights.length;
-        if (n == 0 || 0 == bag) return 0;
+        if (n == 0 || 0 == bag)
+            return 0;
 
         int[] dp = new int[bag + 1];
 
@@ -727,7 +776,8 @@ public class DPUtil {
      */
     public static int simpleBagWithCountlessObj(int[] weights, int[] values, int weightLimit) {
         int n = weights.length;
-        if (n == 0 || 0 == weightLimit) return 0;
+        if (n == 0 || 0 == weightLimit)
+            return 0;
 
         int[] dp = new int[weightLimit + 1];
 
@@ -770,10 +820,13 @@ public class DPUtil {
      * @return
      */
     public static boolean canPartition(int[] nums) {
-        if (null == nums || nums.length <= 0) return false;
+        if (null == nums || nums.length <= 0)
+            return false;
         int sum = 0;
-        for (int temp : nums) sum += temp;
-        if (sum % 2 != 0) return false;
+        for (int temp : nums)
+            sum += temp;
+        if (sum % 2 != 0)
+            return false;
         int bag = sum / 2;
         boolean[] dp = new boolean[bag + 1];
         dp[0] = true;
@@ -797,10 +850,12 @@ public class DPUtil {
      * @return
      */
     public static int lastStoneWeightII(int[] stones) {
-        if (null == stones || stones.length <= 0) return 0;
+        if (null == stones || stones.length <= 0)
+            return 0;
         int sum = 0;
-        for (int num : stones) sum += num;
-        int bag = sum / 2;// 11:    2, 7, 4, 1, 8, 1
+        for (int num : stones)
+            sum += num;
+        int bag = sum / 2;// 11: 2, 7, 4, 1, 8, 1
         int[] dp = new int[bag + 1];
         for (int i = 0; i < stones.length; i++) {
             for (int w = bag; w >= stones[i]; w--) {
@@ -823,7 +878,7 @@ public class DPUtil {
         for (int stone : stones) {
             Set<Integer> next = new HashSet<>();
             for (int s : set) {
-                next.add(s + stone);  // 全是正(未击碎过的)情况：把 num 加到正堆
+                next.add(s + stone); // 全是正(未击碎过的)情况：把 num 加到正堆
                 next.add(Math.abs(s - stone)); // 前面有正有负(击碎过的)情况：把 stone 加到负堆
             }
             set = next;
@@ -848,9 +903,11 @@ public class DPUtil {
      * @return
      */
     public static int findTargetSumWays(int[] nums, int target) {
-        if (null == nums || nums.length <= 0) return 0;
+        if (null == nums || nums.length <= 0)
+            return 0;
         int sum = 0;
-        for (int n : nums) sum += n;
+        for (int n : nums)
+            sum += n;
         int bag = (sum + target) / 2;
         // dp[i]表示从nums找选出一些数，凑成capacity容量的方式
         int[] dp = new int[bag + 1];
@@ -939,7 +996,7 @@ public class DPUtil {
             dp[i] = Integer.MAX_VALUE / 2;
         }
         // 物品个数
-        for (int i = 1; i * i <= bag; i++) {  // 枚举平方数
+        for (int i = 1; i * i <= bag; i++) { // 枚举平方数
             int square = i * i;
             // 重量
             for (int j = square; j <= bag; j++) {
@@ -983,7 +1040,8 @@ public class DPUtil {
 
     /**
      * 不当做背包问题来思考
-     * dp[i][j] = dp[i-1][j - 1] + dp[i-1][j - 2] + dp[i-1][j - 3] + ... + dp[i-1][j - k]
+     * dp[i][j] = dp[i-1][j - 1] + dp[i-1][j - 2] + dp[i-1][j - 3] + ... + dp[i-1][j
+     * - k]
      *
      * @param n
      * @param k
@@ -1017,8 +1075,10 @@ public class DPUtil {
     public static int uniquePath(int m, int n) {
         int[][] dp = new int[m][n];
         // 初始化首行首列
-        for (int i = 0; i < m; i++) dp[i][0] = 1;
-        for (int j = 0; j < n; j++) dp[0][j] = 1;
+        for (int i = 0; i < m; i++)
+            dp[i][0] = 1;
+        for (int j = 0; j < n; j++)
+            dp[0][j] = 1;
         for (int i = 1; i < m; i++) {
             for (int j = 1; j < n; j++) {
                 dp[i][j] = dp[i - 1][j] + dp[i][j - 1];
@@ -1039,7 +1099,8 @@ public class DPUtil {
     }
 
     public static int uniquePathTrack(int i, int j, int m, int n) {
-        if (i >= m || j >= n) return 0;
+        if (i >= m || j >= n)
+            return 0;
         if (i == m - 1 && j == n - 1) {// 到达边界
             return 1;
         }
@@ -1057,7 +1118,8 @@ public class DPUtil {
         dp[0][0] = 1;// 不能像是无障碍那样，初始化首行首列为1，因为可能有障碍物
         for (int i = 0; i < m; i++) {
             for (int j = 0; j < n; j++) {
-                if (i == 0 && j == 0) continue;
+                if (i == 0 && j == 0)
+                    continue;
                 if (nums[i][j] == 1) {
                     dp[i][j] = 0;
                     continue;
@@ -1073,23 +1135,23 @@ public class DPUtil {
         return dp[m - 1][n - 1];
     }
 
-// if (nums == null || nums.length == 0) return 0;
-//    int m = nums.length, n = nums[0].length;
-//    int[][] dp = new int[m + 1][n + 1];
-//
-//    // 起点
-//    dp[1][1] = 1;
-//
-//        for (int i = 1; i <= m; i++) {
-//        for (int j = 1; j <= n; j++) {
-//            if (nums[i - 1][j - 1] == 1) {
-//                dp[i][j] = 0; // 障碍物
-//            } else if (!(i == 1 && j == 1)) {
-//                dp[i][j] = dp[i - 1][j] + dp[i][j - 1];
-//            }
-//        }
-//    }
-//        return dp[m][n];
+    // if (nums == null || nums.length == 0) return 0;
+    // int m = nums.length, n = nums[0].length;
+    // int[][] dp = new int[m + 1][n + 1];
+    //
+    // // 起点
+    // dp[1][1] = 1;
+    //
+    // for (int i = 1; i <= m; i++) {
+    // for (int j = 1; j <= n; j++) {
+    // if (nums[i - 1][j - 1] == 1) {
+    // dp[i][j] = 0; // 障碍物
+    // } else if (!(i == 1 && j == 1)) {
+    // dp[i][j] = dp[i - 1][j] + dp[i][j - 1];
+    // }
+    // }
+    // }
+    // return dp[m][n];
 
     /**
      * 递归实现：
@@ -1108,10 +1170,14 @@ public class DPUtil {
     }
 
     public static int uniquePathsWithObstaclesTrack(int[][] nums, int i, int j, int m, int n) {
-        if (i >= m || j >= n) return 0;
-        if (i == m - 1 && j == n - 1) return 1;
-        if (nums[i][j] == 1) return 0;
-        return uniquePathsWithObstaclesTrack(nums, i + 1, j, m, n) + uniquePathsWithObstaclesTrack(nums, i, j + 1, m, n);
+        if (i >= m || j >= n)
+            return 0;
+        if (i == m - 1 && j == n - 1)
+            return 1;
+        if (nums[i][j] == 1)
+            return 0;
+        return uniquePathsWithObstaclesTrack(nums, i + 1, j, m, n)
+                + uniquePathsWithObstaclesTrack(nums, i, j + 1, m, n);
     }
 
     /**
@@ -1151,7 +1217,8 @@ public class DPUtil {
         }
         int max = 0;
         for (int i = 1; i <= n; i++) {
-            if (remain - i < 0) continue;
+            if (remain - i < 0)
+                continue;
             remain -= i;
             path.add(i);
             // 所有路径中找最大的
@@ -1187,9 +1254,11 @@ public class DPUtil {
      */
     public static int numTreesRecursive(int startIndex, int endIndex, Map<String, Integer> cache) {
         // 空树算一种形式
-        if (endIndex < startIndex) return 1;
+        if (endIndex < startIndex)
+            return 1;
         String key = startIndex + "," + endIndex;
-        if (cache.containsKey(key)) return cache.get(key);
+        if (cache.containsKey(key))
+            return cache.get(key);
 
         int res = 0;
         for (int i = startIndex; i <= endIndex; i++) {
@@ -1270,8 +1339,10 @@ public class DPUtil {
             int zeros = 0;
             int ones = 0;
             for (char c : strs[i].toCharArray()) {
-                if (c == '0') zeros++;
-                if (c == '1') ones++;
+                if (c == '0')
+                    zeros++;
+                if (c == '1')
+                    ones++;
             }
 
             for (int w1 = m; w1 >= zeros; w1--) {// 遍历两维重量（两个维度资源）
@@ -1317,7 +1388,8 @@ public class DPUtil {
      * @return
      */
     public static int rob(int[] nums) {
-        if (null == nums || nums.length <= 0) return 0;
+        if (null == nums || nums.length <= 0)
+            return 0;
         int n = nums.length;
         int[] dp = new int[n + 1];
         dp[1] = nums[0];
@@ -1335,7 +1407,8 @@ public class DPUtil {
      * @return
      */
     public static int rob2(int[] nums) {
-        if (nums == null || nums.length == 0) return 0;
+        if (nums == null || nums.length == 0)
+            return 0;
         int prev1 = 0, prev2 = 0;
         for (int num : nums) {
             int temp = prev1;
@@ -1352,7 +1425,8 @@ public class DPUtil {
      * @return
      */
     public static int robCircleHouse(int[] nums) {
-        if (null == nums || nums.length < 1) return 0;
+        if (null == nums || nums.length < 1)
+            return 0;
         int n = nums.length;
         // dp[][0]不选中第一个，dp[][1]选中第一个
         int[][] dp = new int[n + 1][2];
@@ -1373,13 +1447,15 @@ public class DPUtil {
     }
 
     public static int robCircleHouse2(int[] nums) {
-        if (null == nums || nums.length <= 0) return 0;
+        if (null == nums || nums.length <= 0)
+            return 0;
         // 分两种情况考虑
         return Math.max(robCommon(nums, 0, nums.length - 2), robCommon(nums, 1, nums.length - 1));
     }
 
     public static int robCommon(int[] nums, int start, int end) {
-        if (null == nums || nums.length <= 0) return 0;
+        if (null == nums || nums.length <= 0)
+            return 0;
         int n = end - start + 1;
         // dp[i] 表示前i个偷得最大金额
         int[] dp = new int[n + 1];
@@ -1407,7 +1483,8 @@ public class DPUtil {
      * @return [0]: 偷当前节点的最大偷取金额，[1]: 不偷当前节点最大偷取金额
      */
     public static int[] robTreeRecursive(TreeNode root) {
-        if (root == null) return new int[2];
+        if (root == null)
+            return new int[2];
         int[] left = robTreeRecursive(root.left);
         int[] right = robTreeRecursive(root.right);
 
@@ -1434,8 +1511,10 @@ public class DPUtil {
      * @return 返回最大值（包含偷当前根节点和不偷当前根节点两种情况）
      */
     public static int robMemo(TreeNode root, Map<TreeNode, Integer> cache) {
-        if (root == null) return 0;
-        if (cache.containsKey(root)) return cache.get(root);
+        if (root == null)
+            return 0;
+        if (cache.containsKey(root))
+            return cache.get(root);
         int valWithRoot = root.val
                 + (root.left != null ? robMemo(root.left.left, cache) + robMemo(root.left.right, cache) : 0)
                 + (root.right != null ? robMemo(root.right.left, cache) + robMemo(root.right.right, cache) : 0);
@@ -1458,7 +1537,8 @@ public class DPUtil {
     }
 
     public static int robRecursiveTrack3(TreeNode root) {
-        if (null == root) return 0;
+        if (null == root)
+            return 0;
         boolean existLeft = root.left != null;
         boolean existRight = root.right != null;
         int valWithRoot = root.val
@@ -1487,8 +1567,10 @@ public class DPUtil {
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) return true;
-            if (!(o instanceof Point)) return false;
+            if (this == o)
+                return true;
+            if (!(o instanceof Point))
+                return false;
             Point point = (Point) o;
             return x == point.x && y == point.y;
         }
@@ -1609,7 +1691,8 @@ public class DPUtil {
      */
     public static int maxProfitTwoTransactions2(int[] prices) {
         int n = prices.length;
-        if (n == 0) return 0;
+        if (n == 0)
+            return 0;
 
         int[][] dp = new int[n + 1][5];
         final int MIN = Integer.MIN_VALUE / 2;
@@ -1645,7 +1728,8 @@ public class DPUtil {
      */
     public static int maxProfitTwoTransactions22(int[] prices) {
         int n = prices.length;
-        if (n == 0) return 0;
+        if (n == 0)
+            return 0;
         int[][] dp = new int[3][2]; // [0,1,2 次交易][0未持有,1持有]
         final int MIN = Integer.MIN_VALUE / 2;
 
@@ -1655,8 +1739,8 @@ public class DPUtil {
         }
 
         for (int price : prices) {
-            for (int j = 2; j >= 1; j--) {  // 必须倒序
-                dp[j][0] = Math.max(dp[j][0], dp[j][1] + price);   // 卖出
+            for (int j = 2; j >= 1; j--) { // 必须倒序
+                dp[j][0] = Math.max(dp[j][0], dp[j][1] + price); // 卖出
                 dp[j][1] = Math.max(dp[j][1], dp[j - 1][0] - price); // 买入
             }
         }
@@ -1671,7 +1755,8 @@ public class DPUtil {
      * @return
      */
     public static int maxProfitTwoTransactions3(int[] prices) {
-        if (null == prices || prices.length == 0) return 0;
+        if (null == prices || prices.length == 0)
+            return 0;
         int firstBuy = Integer.MIN_VALUE;
         int firstSell = 0;
         int secondBuy = Integer.MIN_VALUE;
@@ -1687,7 +1772,8 @@ public class DPUtil {
     }
 
     public static int maxProfitKTransactions(int[] prices, int k) {
-        if (prices == null || prices.length == 0) return 0;
+        if (prices == null || prices.length == 0)
+            return 0;
         int[] buy = new int[k];
         int[] sell = new int[k];
         // 初始化为不可能购买的情况

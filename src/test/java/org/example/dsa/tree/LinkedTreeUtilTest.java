@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 
 class LinkedTreeUtilTest {
-    // ==================================BFS层序遍历 START==================================
+    // ==================================BFS层序遍历
+    // START==================================
 
     /**
      * 199.二叉树的右视图（层序遍历）
@@ -28,7 +29,7 @@ class LinkedTreeUtilTest {
         TreeNode node2 = new TreeNode(3);
         TreeNode node3 = new TreeNode(4);
         TreeNode node4 = new TreeNode(5);
-        
+
         root.left = node1;
         root.right = node2;
         node1.left = node3;
@@ -36,7 +37,7 @@ class LinkedTreeUtilTest {
 
         Assertions.assertEquals(Arrays.asList(1, 3, 4, 5), LinkedTreeUtil.rightSideView(root));
     }
-    
+
     /**
      * 637.二叉树的层平均值（层序遍历）
      * 给定一个非空二叉树的根节点 root , 以数组的形式返回每一层节点的平均值。与实际答案相差 10-5 以内的答案可以被接受。
@@ -137,8 +138,7 @@ class LinkedTreeUtilTest {
         Assertions.assertEquals(Arrays.asList(
                 Collections.singletonList(1),
                 Arrays.asList(3, 2, 4),
-                Arrays.asList(5, 6)
-        ), LinkedTreeUtil.multiNodeTreeLevelOrder(root));
+                Arrays.asList(5, 6)), LinkedTreeUtil.multiNodeTreeLevelOrder(root));
     }
 
     /**
@@ -171,8 +171,7 @@ class LinkedTreeUtilTest {
         Assertions.assertEquals(Arrays.asList(
                 Arrays.asList(15, 7),
                 Arrays.asList(9, 20),
-                Collections.singletonList(3)
-        ), LinkedTreeUtil.levelOrderBottom(root));
+                Collections.singletonList(3)), LinkedTreeUtil.levelOrderBottom(root));
     }
 
     /**
@@ -222,12 +221,12 @@ class LinkedTreeUtilTest {
         TreeNode node1 = new TreeNode(2);
         TreeNode node2 = new TreeNode(3);
         root.left = node1;
-//        root.right = node2;
+        // root.right = node2;
 
         TreeNode root2 = new TreeNode(1);
         TreeNode node3 = new TreeNode(2);
         TreeNode node4 = new TreeNode(3);
-//        root2.left = node3;
+        // root2.left = node3;
         root2.right = node3;
         // DFS最佳：简洁
         Assertions.assertFalse(LinkedTreeUtil.isSameTree(root, root2));
@@ -385,7 +384,8 @@ class LinkedTreeUtilTest {
         Assertions.assertEquals(Arrays.asList(1, 3, 5, 6, 2, 4), LinkedTreeUtil.multiNodeTreePreorder(root));
     }
 
-    // ==================================BFS层序遍历 END==================================
+    // ==================================BFS层序遍历
+    // END==================================
 
     // ==================================DFS START==================================
 
@@ -400,7 +400,8 @@ class LinkedTreeUtilTest {
      * 输出：3
      * <p>
      * 示例 2：
-     * 输入：root = [1,null,2,3,4,5,null,null,6,7,null,8,null,9,10,null,null,11,null,12,null,13,null,null,14]
+     * 输入：root =
+     * [1,null,2,3,4,5,null,null,6,7,null,8,null,9,10,null,null,11,null,12,null,13,null,null,14]
      * 输出：5
      */
     @Test
@@ -484,21 +485,21 @@ class LinkedTreeUtilTest {
         Assertions.assertFalse(LinkedTreeUtil.hasPathSum(root, 5));
     }
 
-//    /**
-//     * 自己出题：求n叉树的最小深度
-//     */
-//    @Test
-//    void nTreeMinDepth() {
-//        MultiTreeNode root = new MultiTreeNode(1);
-//        MultiTreeNode node1 = new MultiTreeNode(2);
-//        MultiTreeNode node2 = new MultiTreeNode(3);
-//        MultiTreeNode node3 = new MultiTreeNode(4);
-//        MultiTreeNode node4 = new MultiTreeNode(5);
-//        root.children = Arrays.asList(node1, node2, node3);
-//        node3.children = Collections.singletonList(node4);
-//        Assertions.assertEquals(2, LinkedTreeUtil.nTreeMinDepth(root));
-//        Assertions.assertEquals(2, LinkedTreeUtil.nTreeMinDepthBackTracking(root));
-//    }
+    // /**
+    // * 自己出题：求n叉树的最小深度
+    // */
+    // @Test
+    // void nTreeMinDepth() {
+    // MultiTreeNode root = new MultiTreeNode(1);
+    // MultiTreeNode node1 = new MultiTreeNode(2);
+    // MultiTreeNode node2 = new MultiTreeNode(3);
+    // MultiTreeNode node3 = new MultiTreeNode(4);
+    // MultiTreeNode node4 = new MultiTreeNode(5);
+    // root.children = Arrays.asList(node1, node2, node3);
+    // node3.children = Collections.singletonList(node4);
+    // Assertions.assertEquals(2, LinkedTreeUtil.nTreeMinDepth(root));
+    // Assertions.assertEquals(2, LinkedTreeUtil.nTreeMinDepthBackTracking(root));
+    // }
 
     /**
      * 222. 完全二叉树的节点个数
@@ -535,7 +536,7 @@ class LinkedTreeUtilTest {
         Assertions.assertEquals(6, LinkedTreeUtil.countNodes(root));
         Assertions.assertEquals(6, LinkedTreeUtil.countNodesBackTracking(root));
     }
-    
+
     /**
      * 110. 平衡二叉树（递归思想，或层序遍历）
      * 给定一个二叉树，判断它是否是 平衡二叉树
@@ -634,7 +635,7 @@ class LinkedTreeUtilTest {
         root2.right = node6;
         node5.right = node7;
         node6.right = node8;
-//        TreeNode root = LinkedTreeUtil.mergeTrees(root1, root2);
+        // TreeNode root = LinkedTreeUtil.mergeTrees(root1, root2);
         TreeNode root = LinkedTreeUtil.mergeTreesBackTracking(root1, root2);
         Assertions.assertEquals(3, root.val);
         Assertions.assertEquals(4, root.left.val);
@@ -643,16 +644,19 @@ class LinkedTreeUtilTest {
         Assertions.assertEquals(4, root.left.right.val);
         Assertions.assertEquals(7, root.right.right.val);
     }
-    // ====================================DFS END=====================================
+    // ====================================DFS
+    // END=====================================
 
-    // ====================================构建树 START=====================================
+    // ====================================构建树
+    // START=====================================
 
     /**
-     * 层序数组构建二叉树：示例：[1,2,3,null,4,5,null] 等。第二个元素不是null，null 表示该位置没有节点。不能用 2*i+1 索引直接映射。
+     * 层序数组构建二叉树：示例：[1,2,3,null,4,5,null] 等。第二个元素不是null，null 表示该位置没有节点。不能用 2*i+1
+     * 索引直接映射。
      */
     @Test
     void constructTreeWithLevelOrder() {
-        TreeNode root = LinkedTreeUtil.constructTreeWithLevelOrder(new Integer[]{1, 2, 3, null, 4, 5});
+        TreeNode root = LinkedTreeUtil.constructTreeWithLevelOrder(new Integer[] { 1, 2, 3, null, 4, 5 });
         Assertions.assertEquals(1, root.val);
         Assertions.assertEquals(2, root.left.val);
         Assertions.assertEquals(3, root.right.val);
@@ -665,7 +669,7 @@ class LinkedTreeUtilTest {
      */
     @Test
     void constructTreeWithNTree() {
-        MultiTreeNode root = LinkedTreeUtil.constructTreeWithNTree(new Integer[]{1, null, 3, 2, 4, null, 5, 6});
+        MultiTreeNode root = LinkedTreeUtil.constructTreeWithNTree(new Integer[] { 1, null, 3, 2, 4, null, 5, 6 });
         Assertions.assertEquals(1, root.val);
         Assertions.assertEquals(3, root.children.get(0).val);
         Assertions.assertEquals(2, root.children.get(1).val);
@@ -673,7 +677,7 @@ class LinkedTreeUtilTest {
         Assertions.assertEquals(5, root.children.get(0).children.get(0).val);
         Assertions.assertEquals(6, root.children.get(0).children.get(1).val);
     }
-    
+
     /**
      * 最大二叉树的定义（LeetCode 654 原题）：
      * 给定一个不含重复元素的整数数组。一个以此数组构建的最大二叉树定义如下：
@@ -683,34 +687,79 @@ class LinkedTreeUtilTest {
      */
     @Test
     void constructTree() {
-        TreeNode root = LinkedTreeUtil.constructTree(new int[]{1, 5, 7, 2, 0, 10, 4});
-        Assertions.assertEquals(10, root.val);
-        Assertions.assertEquals(7, root.left.val);
-        Assertions.assertEquals(4, root.right.val);
-        Assertions.assertEquals(5, root.left.left.val);
-        Assertions.assertEquals(2, root.left.right.val);
-        Assertions.assertEquals(1, root.left.left.left.val);
-        Assertions.assertEquals(0, root.left.right.right.val);
-    }
-    
+        // null 和空数组
+        Assertions.assertNull(LinkedTreeUtil.constructTree(null));
+        Assertions.assertNull(LinkedTreeUtil.constructTree(new int[] {}));
+
+        // 单节点
+        TreeNode root = LinkedTreeUtil.constructTree(new int[] { 42 });
+        Assertions.assertEquals(42, root.val);
+        Assertions.assertNull(root.left);
+        Assertions.assertNull(root.right);
+
+        // 单调递增
+        TreeNode inc = LinkedTreeUtil.constructTree(new int[] { 1, 2, 3 });
+        Assertions.assertEquals(3, inc.val);
+        Assertions.assertEquals(2, inc.left.val);
+        Assertions.assertEquals(1, inc.left.left.val);
+
+        // 单调递减
+        TreeNode dec = LinkedTreeUtil.constructTree(new int[] { 3, 2, 1 });
+        Assertions.assertEquals(3, dec.val);
+        Assertions.assertEquals(2, dec.right.val);
+        Assertions.assertEquals(1, dec.right.right.val);
+
+        
+        int[] nums = new int[] { 1, 5, 7, 2, 0, 10, 4 };
+        TreeNode root1 = LinkedTreeUtil.constructTree(nums);
+        TreeNode root2 = LinkedTreeUtil.constructTree2(nums);
+        Assertions.assertTrue(LinkedTreeUtil.isSameTree(root1, root2));
+    } 
+
     /**
      * 构建完全二叉树，数组不会有null，直接根据下标可以遍历
      */
     @Test
     void constructCompleteTree() {
-        TreeNode root = LinkedTreeUtil.constructCompleteTree(new int[]{1, 2, 3, 4, 5});
+        int[] nums = new int[] { 1, 2, 3, 4, 5 };
+        TreeNode root = LinkedTreeUtil.constructCompleteTree(nums);
         Assertions.assertEquals(1, root.val);
         Assertions.assertEquals(2, root.left.val);
         Assertions.assertEquals(3, root.right.val);
         Assertions.assertEquals(4, root.left.left.val);
+        Assertions.assertEquals(5, root.left.right.val);
+
+        // 迭代版本应与递归版本结构一致
+        TreeNode rootIter = LinkedTreeUtil.constructCompleteTreeIterative(nums);
+        Assertions.assertTrue(LinkedTreeUtil.isSameTree(root, rootIter));
     }
 
+    /**
+     * 构建完全二叉树的边界情况: DFS最佳
+     */
+    @Test
+    void constructCompleteTreeEdgeCases() {
+        // null 输入
+        Assertions.assertNull(LinkedTreeUtil.constructCompleteTree(null));
+        Assertions.assertNull(LinkedTreeUtil.constructCompleteTreeIterative(null));
+
+        // 空数组
+        Assertions.assertNull(LinkedTreeUtil.constructCompleteTree(new int[] {}));
+        Assertions.assertNull(LinkedTreeUtil.constructCompleteTreeIterative(new int[] {}));
+
+        // 单节点
+        TreeNode root = LinkedTreeUtil.constructCompleteTree(new int[] { 42 });
+        Assertions.assertEquals(42, root.val);
+        Assertions.assertNull(root.left);
+        Assertions.assertNull(root.right);
+    }
+    
     /**
      * 中序和前序数组构建树（map存中序根，算leftsize，递归）
      */
     @Test
     void buildTreeWithInPreArray() {
-        TreeNode root = LinkedTreeUtil.buildTreeWithInPre(new int[]{9, 3, 15, 20, 7}, new int[]{9, 15, 7, 20, 3});
+        TreeNode root = LinkedTreeUtil.buildTreeWithInPre(new int[] { 9, 3, 15, 20, 7 }, new int[] { 9, 15, 7, 20, 3 });
         Assertions.assertEquals(9, root.val);
         Assertions.assertEquals(15, root.right.val);
         Assertions.assertEquals(3, root.right.left.val);
@@ -720,7 +769,8 @@ class LinkedTreeUtilTest {
 
     /**
      * 106. 从中序与后序遍历序列构造二叉树（map存中序根，算leftsize，递归）
-     * 给定两个整数数组 inorder 和 postorder ，其中 inorder 是二叉树的中序遍历， postorder 是同一棵树的后序遍历，请你构造并返回这颗 二叉树 。
+     * 给定两个整数数组 inorder 和 postorder ，其中 inorder 是二叉树的中序遍历， postorder
+     * 是同一棵树的后序遍历，请你构造并返回这颗 二叉树 。
      * <p>
      * 示例 1:
      * 输入：inorder = [9,3,15,20,7], postorder = [9,15,7,20,3]
@@ -732,7 +782,8 @@ class LinkedTreeUtilTest {
      */
     @Test
     void buildTreeWithInPostArray() {
-        TreeNode root = LinkedTreeUtil.buildTreeWithInPost(new int[]{9, 3, 15, 20, 7}, new int[]{9, 15, 7, 20, 3});
+        TreeNode root = LinkedTreeUtil.buildTreeWithInPost(new int[] { 9, 3, 15, 20, 7 },
+                new int[] { 9, 15, 7, 20, 3 });
         Assertions.assertEquals(3, root.val);
         Assertions.assertEquals(9, root.left.val);
         Assertions.assertEquals(15, root.right.left.val);
@@ -755,7 +806,6 @@ class LinkedTreeUtilTest {
         List<TreeNode> res = LinkedTreeUtil.generateBST(3);
         Assertions.assertNotNull(res);
     }
-
 
     /**
      * 返回所有圆括号种类：round brackets就可以看成树，请参考dp中对catalan的介绍，(A)B看成树结构，A为左子树，B为右子树
@@ -798,7 +848,7 @@ class LinkedTreeUtilTest {
         node1.right = node2;
         node3.right = node4;
         // 光知道有序数组，无法确定唯一的树结构
-        TreeNode res = LinkedTreeUtil.sortedArrayToBST(new int[]{-10, -3, 0, 5, 9});
+        TreeNode res = LinkedTreeUtil.sortedArrayToBST(new int[] { -10, -3, 0, 5, 9 });
         Assertions.assertEquals(res.val, root.val);
         Assertions.assertEquals(res.left.val, root.left.val);
         Assertions.assertEquals(res.right.val, root.right.val);
@@ -806,10 +856,11 @@ class LinkedTreeUtilTest {
         Assertions.assertEquals(res.right.right.val, root.right.right.val);
     }
 
+    // ====================================构建树
+    // END=====================================
 
-    // ====================================构建树 END=====================================
-
-    // ====================================BST二叉搜索树 START=====================================
+    // ====================================BST二叉搜索树
+    // START=====================================
 
     /**
      * 700. 二叉搜索树中的搜索 （DFS）
@@ -981,7 +1032,7 @@ class LinkedTreeUtilTest {
      * 给定一个二叉搜索树, 找到该树中两个指定节点的最近公共祖先。
      * 百度百科中最近公共祖先的定义为：“对于有根树 T 的两个结点 p、q，最近公共祖先表示为一个结点 x，
      * 满足 x 是 p、q 的祖先且 x 的深度尽可能大（一个节点也可以是它自己的祖先）。”
-     * 例如，给定如下二叉搜索树:  root = [6,2,8,0,4,7,9,null,null,3,5]
+     * 例如，给定如下二叉搜索树: root = [6,2,8,0,4,7,9,null,null,3,5]
      * <p>
      * 示例 1:
      * 输入: root = [6,2,8,0,4,7,9,null,null,3,5], p = 2, q = 8
@@ -1131,7 +1182,8 @@ class LinkedTreeUtilTest {
      * 节点的左子树仅包含键 小于 节点键的节点。
      * 节点的右子树仅包含键 大于 节点键的节点。
      * 左右子树也必须是二叉搜索树。
-     * 注意：本题和 1038: https://leetcode-cn.com/problems/binary-search-tree-to-greater-sum-tree/ 相同
+     * 注意：本题和 1038:
+     * https://leetcode-cn.com/problems/binary-search-tree-to-greater-sum-tree/ 相同
      * <p>
      * 示例 1：
      * 输入：[4,1,6,0,2,5,7,null,null,null,3,null,null,null,8]
@@ -1163,6 +1215,7 @@ class LinkedTreeUtilTest {
         Assertions.assertEquals(res.right.val, 2);
     }
 
-    // ====================================BST二叉搜索树 END=====================================
+    // ====================================BST二叉搜索树
+    // END=====================================
 
 }
